@@ -1,32 +1,46 @@
 # Printers and OrcaSlicer
 
-Print-Web separates slicing (handled by OrcaSlicer CLI in the `backend` container) from printer queue execution (handled by FDM Monster over HTTP).
+Print-Web separates slicing (handled by OrcaSlicer CLI inside the `backend` container) from printer queue execution (handled by FDM Monster over HTTP).
 
-## OrcaSlicer Integration
+![Admin Printers and MMU tab](https://raw.githubusercontent.com/yashTheBabyDragon/GGPrint-Web/main/docs/images/admin-printers.png)
 
-The backend Dockerfile bundles an extracted Linux OrcaSlicer AppImage at `/opt/orcaslicer-builtin` and wraps it with `xvfb-run` at `/usr/local/bin/orca-slicer-headless`.
+## 1. Add Printers
 
-* To omit the built-in AppImage when building locally, pass `--build-arg INSTALL_ORCASLICER=false`.
-* To override the built-in binary with a host installation, mount it to `/opt/orcaslicer:ro` in `docker-compose.yml`.
+Open **Admin > Printers & Profiles** (requires `printers:create_delete`).
 
-### Vendor Catalog and Profiles
+### Option A: Add from the Built-in OrcaSlicer Catalog
 
-Staff with `printers:create_delete` or `profiles:manage` permissions can inspect OrcaSlicer's built-in vendor resources directly from the Admin dashboard (`/api/admin/orca-catalog/vendors`):
+1. Click **Add printer** and choose **Orca Catalog** (or browse vendors directly).
+2. Select a vendor and printer model. Print-Web reads the built-in OrcaSlicer machine and process definitions and imports the printer's cover image, build volume (`X × Y × Z mm`), and profiles automatically.
+3. Under **FDM Monster link**, either select the matching FDM Monster printer or leave it as **Standalone (no FDM Monster)** if students should download `.gcode` files manually.
+4. Click **Save**.
 
-* Import printer definitions and their cover images from OrcaSlicer's resource directory (`/api/admin/orca-catalog/import-printer`).
-* Import vendor filament profiles (`/api/admin/orca-catalog/import-filaments` and `/api/admin/filaments/import-orca`).
-* Upload custom `.json` or `.ini` slicer profiles (`/api/admin/profiles`), preview and convert PrusaSlicer profiles (`/api/admin/profiles/preview-prusaslicer` and `/api/admin/profiles/import-prusaslicer`), and run test slices (`/api/admin/profiles/test-slice`).
+### Option B: Sync from FDM Monster or Add Manually
 
-To verify OrcaSlicer from the command line:
+* Click **Sync FDM Monster** in **Printers & Profiles** to pull printers already registered in FDM Monster, then assign an **Orca machine profile** and **Default process profile** to each one.
+* Or click **Add printer**, enter the printer name, **Firmware type** (Klipper, Marlin, PrusaLink, etc.), build volume, and select uploaded `.json` profiles manually.
 
-```bash
-docker compose exec backend print-web-cli check-health
-```
+## 2. Configure MMU Slots and FilamentAPI
 
-## FDM Monster and FilamentAPI
+1. On any printer card, toggle **MMU / Multi-filament** (`MMU enabled` vs `Single extruder`) and set the number of **Slots**.
+2. Under **Loaded filaments per slot**, assign a filament from your library to each slot.
+3. If you use FilamentAPI, enter the **FilamentAPI printer ID** (for example `klip` or `prusa-plahf0-4`) on the printer card and click **Sync filaments** (or let the background poller refresh slots every `POLL_INTERVAL_SECONDS`).
 
-Print-Web polls FDM Monster and FilamentAPI every `POLL_INTERVAL_SECONDS` (15 seconds by default) to update printer status, queue counts, and loaded slot filaments.
+## 3. Manage Filaments and Slicer Profiles
 
-* Configure the FDM Monster URL and API key during the first-run setup wizard or under **Admin > Settings** (`PATCH /api/admin/settings`).
-* Sync printers from FDM Monster via `POST /api/admin/printers/sync`, or create and configure printers and multi-material slots (`PUT /api/admin/printers/{printer_id}/slots/{slot_index}`).
-* Test FilamentAPI connectivity via `POST /api/admin/filament-api/test` and sync slot filaments via `POST /api/admin/printers/sync-filaments`.
+![Admin Filaments tab](https://raw.githubusercontent.com/yashTheBabyDragon/GGPrint-Web/main/docs/images/filaments-profiles.png)
+
+Open **Admin > Filaments** or **Admin > Printers & Profiles > OrcaSlicer Profiles** to manage filaments and slicer configs:
+
+* Use **OrcaSlicer Catalog** in **Filaments** to browse built-in OrcaSlicer filament libraries (OrcaFilamentLibrary, Prusa, BBL, Polymaker) and import ready-to-slice profiles.
+* Use **Import OrcaSlicer Filament** to upload `.json`, `.orca_filament`, or `.zip` filament bundles.
+* Use **Import PrusaSlicer (.ini)** to upload PrusaSlicer `.ini` config bundles or `.zip` archives. Print-Web previews the contents so you can select which filaments, process profiles, and machine configs to convert to OrcaSlicer format.
+* Use **Test slice** on **OrcaSlicer Profiles** to run a quick headless slice check against the selected profiles before students use them.
+
+## 4. Customizing or Disabling Built-in OrcaSlicer
+
+The backend Dockerfile extracts the official Linux OrcaSlicer AppImage into `/opt/orcaslicer-builtin` and wraps it with `xvfb-run` at `/usr/local/bin/orca-slicer-headless`.
+
+* Pass `--build-arg INSTALL_ORCASLICER=false` when building locally to omit the built-in AppImage.
+* Mount a host OrcaSlicer directory to `/opt/orcaslicer:ro` in `docker-compose.yml` to override the built-in binary.
+* Run `docker compose exec backend print-web-cli check-health` to verify the active OrcaSlicer binary from the CLI.

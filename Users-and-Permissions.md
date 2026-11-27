@@ -13,19 +13,22 @@ Print-Web uses a role-based access control (RBAC) system defined in `backend/app
 
 Non-admin accounts are always stripped of `settings:manage` and `updates:manage`.
 
-## Permission Presets
+## Creating Staff Accounts and Using Presets
 
-`backend/app/permissions.py` provides named presets that admins can assign when creating or editing staff accounts:
+Staff with `accounts:view` and `accounts:create_tech` or `accounts:create_teacher` can manage staff accounts under **Admin > Account Management**:
 
-* `teacher_default` (rank `50`, role `teacher`)
-* `lab_tech` (rank `50`, role `tech`)
-* `printer_operator` (rank `40`, role `tech`, focused on printer slots, filaments, and job approvals)
-* `coordinator` (rank `70`, role `teacher`)
+1. Click to create a new staff account and enter their username/email, display name, and password.
+2. Choose a starting permission preset:
+   * `teacher_default` (rank `50`, role `teacher`) for managing own classes, students, and approvals
+   * `lab_tech` (rank `50`, role `tech`) for managing all printers, filaments, profiles, classes, and approvals
+   * `printer_operator` (rank `40`, role `tech`) for managing printer slots, filaments, and job approvals without full printer creation/deletion
+   * `coordinator` (rank `70`, role `teacher`) for overseeing classes and approvals across teachers
+3. Toggle individual permissions on or off if the account needs custom access. Staff can only edit accounts with a lower hierarchy rank than their own.
 
-## Student Registration and Quotas
+## Student DA Registration and Quotas
 
-Students register with a 7-digit DA number (`/api/auth/check-da/{da}` and `/api/auth/register`).
+Students sign up using a 7-digit DA number:
 
-* If the DA is already in a class roster (`ClassEnrollment`) or the DA whitelist (`DAWhitelist`), the account is approved automatically.
-* Otherwise, the student selects a teacher and the account enters a pending state until approved via `/api/admin/account-requests/{user_id}/decision`.
-* Teachers and techs can enroll students individually, in bulk, or via CSV import (`/api/admin/classes/{class_id}/import-csv`), transfer students between classes, reset student passwords, and adjust or refresh print budgets (`/api/admin/students/refresh-budget`).
+* If a teacher or tech has already added the DA to a class (`ClassEnrollment`) or the DA whitelist (`DAWhitelist`), the student's account activates immediately on registration.
+* If the DA is not in a roster, the student selects a **Responsible teacher** during registration and enters a pending state until that teacher approves the account in **Approvals**.
+* Every student inherits their class's default **Max (g)** active weight budget and **Max (min)** print duration (or the global lab defaults if unassigned). Teachers can set per-student overrides in **Classes & Students**.

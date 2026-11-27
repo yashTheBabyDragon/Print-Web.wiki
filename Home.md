@@ -1,10 +1,28 @@
 # Print-Web Documentation
 
-Print-Web is a self-hosted 3D printing portal for schools, fablabs, and maker spaces. Students upload 3D models, slice them on the server with OrcaSlicer, and submit print jobs to teachers or lab technicians for approval before prints are sent to FDM Monster.
+Print-Web is a self-hosted 3D printing portal for schools, fablabs, and maker spaces. Students upload `.stl` models, position them on a 3D build plate, slice them on the server with OrcaSlicer, and send prints to FDM Monster within their assigned filament and time limits.
+
+## Using Print-Web
+
+* [Student Guide](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Student-Guide) for account activation, 3D plate preparation, slicing, budgets, and approval requests
+* [Teacher Guide](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Teacher-Guide) for managing classes, enrolling students, adjusting quotas, and reviewing approvals
+* [Troubleshooting](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Troubleshooting) for resolving slicing, printer, budget, account, and updater errors
+
+## Admin and Setup
+
+* [Installation](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Installation) for Docker Compose deployment, the Debian/Ubuntu installer, and the First-Run Setup Wizard
+* [Configuration](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Configuration) for environment variables, ports, CORS, volumes, and Admin settings
+* [Printers and OrcaSlicer](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Printers-and-OrcaSlicer) for adding printers, importing OrcaSlicer/PrusaSlicer profiles, configuring MMU slots, and syncing FilamentAPI
+* [Users and Permissions](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Users-and-Permissions) for roles, rank hierarchy, permission presets, and DA registration rules
+* [Updating](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Updating) for Web UI and CLI updates, PostgreSQL backups, and rollback behavior
+
+## Contributing
+
+* [Development](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Development) for running the FastAPI backend and React frontend locally and understanding CI workflows
 
 ## Architecture
 
-Print-Web runs as three Docker Compose services:
+Print-Web runs as three Docker Compose services (`linux/amd64` and `linux/arm64`):
 
 | Service | Image / Base | Role |
 | :--- | :--- | :--- |
@@ -12,17 +30,6 @@ Print-Web runs as three Docker Compose services:
 | `backend` | `ghcr.io/yashthebabydragon/print-web-backend` | FastAPI API, SQLAlchemy ORM, OrcaSlicer CLI runner, FDM Monster and FilamentAPI pollers |
 | `frontend` | `ghcr.io/yashthebabydragon/print-web-frontend` | React, TypeScript, and Three.js web UI served by Nginx |
 
-Pre-built container images are published on GitHub Container Registry (GHCR) for both `linux/amd64` and `linux/arm64`.
-
-## Documentation
-
-* [Installation](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Installation)
-* [Configuration](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Configuration)
-* [Updating](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Updating)
-* [Printers and OrcaSlicer](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Printers-and-OrcaSlicer)
-* [Users and Permissions](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Users-and-Permissions)
-* [Development](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Development)
-
 ## License
 
-Print-Web's original source code, documentation, and assets are licensed under **CC BY-NC 4.0** (see [`LICENSE`](https://github.com/yashTheBabyDragon/GGPrint-Web/blob/main/LICENSE)). Third-party components, including OrcaSlicer (GNU AGPL-3.0) and runtime dependencies, remain governed by their own licenses (see [`THIRD_PARTY_LICENSES.md`](https://github.com/yashTheBabyDragon/GGPrint-Web/blob/main/THIRD_PARTY_LICENSES.md)).
+Print-Web's original source code, documentation, and assets are licensed under **CC BY-NC 4.0** (see [`LICENSE`](https://github.com/yashTheBabyDragon/GGPrint-Web/blob/main/LICENSE)). Third-party components, including OrcaSlicer (GNU AGPL-3.0), remain governed by their own licenses (see [`THIRD_PARTY_LICENSES.md`](https://github.com/yashTheBabyDragon/GGPrint-Web/blob/main/THIRD_PARTY_LICENSES.md)).

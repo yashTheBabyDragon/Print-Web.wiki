@@ -1,19 +1,19 @@
 # Installation
 
-Print-Web is deployed using Docker Compose (`postgres`, `backend`, and `frontend` containers). Pre-built GHCR images support `linux/amd64` and `linux/arm64` (including Debian, Ubuntu, and Raspberry Pi OS 64-bit).
+Print-Web runs as a Docker Compose stack (`postgres`, `backend`, and `frontend` containers). Pre-built images on GHCR support `linux/amd64` and `linux/arm64` (Debian, Ubuntu, and Raspberry Pi OS 64-bit).
 
 ## Option 1: Automated Debian / Ubuntu Installer
 
-On Debian 11/12/13 or Ubuntu, run the installer script as root:
+Run the installer script as root on Debian 11/12/13 or Ubuntu:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/yashTheBabyDragon/Print-Web/main/deploy/install-debian.sh | sudo bash
 ```
 
-The script performs the following steps:
+The script:
 
 1. Installs `git`, `curl`, `ca-certificates`, `gnupg`, `jq`, and `openssl`.
-2. Installs Docker Engine and the Docker Compose plugin from the official Docker apt repository if not already present.
+2. Installs Docker Engine and the Docker Compose plugin from the official Docker apt repository if missing.
 3. Clones the repository into `/opt/print-web` and checks out the latest release tag.
 4. Generates `/opt/print-web/.env` with random `JWT_SECRET` and `POSTGRES_PASSWORD` values (existing `.env` files are preserved).
 5. Pulls pre-built GHCR images and starts the stack with `docker compose up -d --no-build --remove-orphans`.
@@ -22,7 +22,7 @@ The script performs the following steps:
 
 ### Installer Environment Overrides
 
-You can override defaults before piping to `bash`:
+Set any of these variables before running the installer to customize the deployment:
 
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
@@ -43,35 +43,32 @@ cd GGPrint-Web
 cp .env.example .env
 ```
 
-Edit `.env` and set strong values for `POSTGRES_PASSWORD` and `JWT_SECRET` (at least 16 characters; generate with `openssl rand -hex 32`). Keep `DEV_SEED=false` in production.
+Edit `.env` and set strong values for `POSTGRES_PASSWORD` and `JWT_SECRET` (minimum 16 characters; generate with `openssl rand -hex 32`). Keep `DEV_SEED=false` in production.
 
-Start the stack:
+Start the stack from GHCR:
 
 ```bash
 docker compose pull
 docker compose up -d --no-build --remove-orphans
 ```
 
-Or build locally:
+Or build images locally:
 
 ```bash
 docker compose up -d --build
 ```
 
-## First-Run Setup
+## First-Run Setup Wizard
 
-When `DEV_SEED=false` and no admin account exists in the database, Print-Web boots in setup mode (`needs_setup: true` from `/api/auth/mode`).
+When `DEV_SEED=false` and no admin account exists yet, opening Print-Web in your browser launches the 3-step **Setup Wizard**:
 
-1. Open the portal in a browser to launch the first-run setup wizard, or generate a time-limited setup link from the backend container:
-   ```bash
-   docker compose exec backend print-web-cli trigger-setup --base-url http://your-host
-   ```
-2. Complete the wizard to create the Main Admin account, test OrcaSlicer, and configure FDM Monster.
+1. **System checks**: Verify the **OrcaSlicer CLI path** (`/usr/local/bin/orca-slicer-headless` inside Docker) and test your **FDM Monster URL** and **API Key**.
+2. **Main Admin account**: Choose the admin username, display name, and password.
+3. **Lab configuration**: Set your **Institution** name, **Max Concurrent Slices** (1 to 4), and default student **Max Active Grams** (default `100`) and **Max Print Minutes** (default `360`).
 
-To create or reset a Main Admin account directly from the CLI:
+If you need to re-run setup or recover admin access later, use `print-web-cli` inside the backend container:
 
 ```bash
-docker compose exec backend print-web-cli create-admin --username admin --name "Admin"
+docker compose exec backend print-web-cli trigger-setup --base-url http://your-host
+docker compose exec backend print-web-cli create-admin --username admin --name "Admin" --reset
 ```
-
-Pass `--reset` to update an existing admin password.
