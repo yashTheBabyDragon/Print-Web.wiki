@@ -67,3 +67,4 @@ After installation, the Main Admin can adjust runtime settings directly in **Adm
 2. Configure the **FDM Monster URL** and **API Key** for live printer queue syncing.
 3. Enable or disable **FilamentAPI** and set its base URL to auto-sync loaded slot filaments.
 4. Set **Max Concurrent Slices** (1 to 4) and default student **Max Active Grams** and **Max Print Minutes**.
+5. Under **Remote Slicers**, choose the **Remote Slicing Mode** (`local`, `remote_preferred`, or `remote_only`), manage remote `slicer-node` workers, and generate enrollment tokens. See [Remote Slicing](https://github.com/yashTheBabyDragon/Print-Web/wiki/Remote-Slicing) for full setup instructions.

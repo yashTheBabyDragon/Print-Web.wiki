@@ -1,6 +1,6 @@
 # Printers and OrcaSlicer
 
-Print-Web separates slicing (handled by OrcaSlicer CLI inside the `backend` container) from printer queue execution (handled by FDM Monster over HTTP).
+Print-Web separates slicing (handled by OrcaSlicer CLI inside the `backend` container, or offloaded to remote [`slicer-node`](https://github.com/yashTheBabyDragon/Print-Web/wiki/Remote-Slicing) workers) from printer queue execution (handled by FDM Monster over HTTP).
 
 ![Admin Printers and MMU tab](https://raw.githubusercontent.com/yashTheBabyDragon/GGPrint-Web/main/docs/images/admin-printers.png)
 

@@ -13,6 +13,7 @@ Print-Web is a self-hosted 3D printing portal for schools, fablabs, and maker sp
 * [Installation](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Installation) for Docker Compose deployment, the Debian/Ubuntu installer, and the First-Run Setup Wizard
 * [Configuration](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Configuration) for environment variables, ports, CORS, volumes, and Admin settings
 * [Printers and OrcaSlicer](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Printers-and-OrcaSlicer) for adding printers, importing OrcaSlicer/PrusaSlicer profiles, configuring MMU slots, and syncing FilamentAPI
+* [Remote Slicing](https://github.com/yashTheBabyDragon/Print-Web/wiki/Remote-Slicing) for offloading OrcaSlicer jobs to remote Docker or Kubernetes `slicer-node` workers with token auth and auto-enrollment
 * [Users and Permissions](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Users-and-Permissions) for roles, rank hierarchy, permission presets, and DA registration rules
 * [Updating](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Updating) for Web UI and CLI updates, PostgreSQL backups, and rollback behavior
 
@@ -29,6 +30,7 @@ Print-Web runs as three Docker Compose services (`linux/amd64` and `linux/arm64`
 | `postgres` | `postgres:16-alpine` | Primary PostgreSQL database |
 | `backend` | `ghcr.io/yashthebabydragon/print-web-backend` | FastAPI API, SQLAlchemy ORM, OrcaSlicer CLI runner, FDM Monster and FilamentAPI pollers |
 | `frontend` | `ghcr.io/yashthebabydragon/print-web-frontend` | React, TypeScript, and Three.js web UI served by Nginx |
+| `slicer-node` *(optional)* | `ghcr.io/yashthebabydragon/print-web-slicer-node` | Standalone remote OrcaSlicer worker container for multi-host or Kubernetes slicing |
 
 ## License
 

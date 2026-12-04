@@ -28,6 +28,27 @@ The slicing queue is saturated or a large model exceeded the slice timeout. Wait
 
 The model was moved, rotated, scaled, or had supports toggled after slicing, or was never sliced. Click **Slice model** (or **Re-slice**) before clicking **Send to printer** or **Request approval**.
 
+## Remote Slicer Node Errors
+
+### `401 UNAUTHORIZED` / "Authentication failed: invalid API token"
+
+The Bearer token configured in Print-Web does not match the `SLICER_NODE_API_TOKEN` running on the `slicer-node` container.
+
+1. Open **Admin > Settings > Remote Slicers** and click **Rotate token** (or update the node token), then update `SLICER_NODE_API_TOKEN` on the remote container and restart it.
+2. If using auto-enrollment (`pwse_...`), verify the node's `/var/lib/slicer-node` volume is writable so `SLICER_NODE_TOKEN_FILE` persists across restarts.
+
+### `503 NODE_BUSY` or All Remote Nodes Offline
+
+All remote nodes are at `max_concurrency` or unreachable from the Print-Web `backend` container.
+
+1. Click **Test** on the node under **Admin > Settings > Remote Slicers** to inspect `/api/v1/status` and latency.
+2. Check that the node's **Advertise URL** (`http://<host>:8090`) is reachable from the `backend` container (not `127.0.0.1` when running on a separate host).
+3. In `remote_only` mode, Print-Web will not fall back locally; switch temporarily to `remote_preferred` if local fallback is desired.
+
+### `504 SLICE_TIMEOUT` or Container OOM Kills
+
+Large meshes need sufficient RAM and `/tmp` tmpfs space. Re-run [`slicer-node/install.sh`](https://github.com/yashTheBabyDragon/Print-Web/blob/main/slicer-node/install.sh) to allocate at least `1024m`–`2048m` RAM per container, or inspect `docker compose logs` on the worker host for OOM or OrcaSlicer errors.
+
 ## Printer and FDM Monster Errors
 
 ### `PRINTER_NOT_LINKED_FDM`

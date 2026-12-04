@@ -10,6 +10,7 @@
 * [Installation](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Installation)
 * [Configuration](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Configuration)
 * [Printers and OrcaSlicer](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Printers-and-OrcaSlicer)
+* [Remote Slicing](https://github.com/yashTheBabyDragon/Print-Web/wiki/Remote-Slicing)
 * [Users and Permissions](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Users-and-Permissions)
 * [Updating](https://github.com/yashTheBabyDragon/GGPrint-Web/wiki/Updating)
 
